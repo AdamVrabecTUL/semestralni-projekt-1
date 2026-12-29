@@ -47,6 +47,40 @@ namespace GoalBudgetSim
             Console.WriteLine("6 - Vymazat mimořádné položky");
             Console.WriteLine("0 - Ukončit program");
         }
+        private static void RunSimulation(
+            decimal initialBalance,
+            decimal monthlyContribution,
+            decimal annualInterestRatePercent,
+            decimal[,] adjustments,
+            decimal[,] balances,
+            out decimal totalContributions,
+            out decimal totalAdjustments,
+            out decimal totalInterest)
+        {
+            int years = balances.GetLength(0);
+            decimal currentBalance = initialBalance;
+            decimal monthlyRate = (annualInterestRatePercent / 100m) / MonthsInYear;
+
+            totalContributions = 0m;
+            totalAdjustments = 0m;
+            totalInterest = 0m;
+
+            for (int y = 0; y < years; y++)
+            {
+                for (int m = 0; m < MonthsInYear; m++)
+                {
+                    decimal interest = currentBalance * monthlyRate;
+                    decimal adj = adjustments[y, m];
+
+                    currentBalance = currentBalance + interest + monthlyContribution + adj;
+                    balances[y, m] = currentBalance;
+
+                    totalInterest += interest;
+                    totalContributions += monthlyContribution;
+                    totalAdjustments += adj;
+                }
+            }
+        }
     }
 
 }
