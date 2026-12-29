@@ -81,6 +81,32 @@ namespace GoalBudgetSim
                 }
             }
         }
+        private static void PrintBalanceMatrix(decimal[,] balances, decimal goalAmount)
+        {
+            int years = balances.GetLength(0);
+            Console.WriteLine("Rok  | Leden    Únor     Březen   Duben    Květen   Červen   Červenec Srpen    Září     Říjen    Listopad Prosinec");
+            Console.WriteLine(new string('-', 120));
+
+            for (int y = 0; y < years; y++)
+            {
+                Console.Write($"R{y + 1,-3}| ");
+                for (int m = 0; m < MonthsInYear; m++)
+                {
+                    decimal val = balances[y, m];
+                    ConsoleColor color = val < 0m
+                        ? ConsoleColor.Red
+                        : val >= goalAmount
+                            ? ConsoleColor.Green
+                            : ConsoleColor.Gray;
+
+                    ConsoleColor previous = Console.ForegroundColor;
+                    Console.ForegroundColor = color;
+                    Console.Write($"{val,8:N0} ");
+                    Console.ForegroundColor = previous;
+                }
+                Console.WriteLine();
+            }
+        }
     }
 
 }
