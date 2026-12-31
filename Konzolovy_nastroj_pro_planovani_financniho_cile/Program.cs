@@ -107,6 +107,60 @@ namespace GoalBudgetSim
                 Console.WriteLine();
             }
         }
+        private static void WriteColored(string message, ConsoleColor color, bool newLine = true)
+        {
+            ConsoleColor previous = Console.ForegroundColor;
+            Console.ForegroundColor = color;
+
+            if (newLine)
+                Console.WriteLine(message);
+            else
+                Console.Write(message);
+
+            Console.ForegroundColor = previous;
+        }
+        private static void PrintSummary(
+            decimal[,] balances,
+            decimal goalAmount,
+            decimal totalContributions,
+            decimal totalAdjustments,
+            decimal totalInterest)
+        {
+            int years = balances.GetLength(0);
+            decimal minBalance = decimal.MaxValue;
+            decimal maxBalance = decimal.MinValue;
+            string? firstGoalReached = null;
+
+            for (int y = 0; y < years; y++)
+            {
+                for (int m = 0; m < MonthsInYear; m++)
+                {
+                    decimal val = balances[y, m];
+                    if (val < minBalance) minBalance = val;
+                    if (val > maxBalance) maxBalance = val;
+                    if (firstGoalReached is null && val >= goalAmount)
+                    {
+                        firstGoalReached = $"Rok {y + 1}, měsíc {m + 1}";
+                    }
+                }
+            }
+
+            decimal finalBalance = balances[years - 1, MonthsInYear - 1];
+
+            Console.WriteLine("--- Souhrn simulace ---");
+            Console.WriteLine($"Celkové pravidelné vklady: {totalContributions:N2} Kč");
+            Console.WriteLine($"Celkové mimořádné úpravy:  {totalAdjustments:N2} Kč");
+            Console.WriteLine($"Celkové připsané úroky:     {totalInterest:N2} Kč");
+            Console.WriteLine($"Nejnižší zůstatek:          {minBalance:N2} Kč");
+            Console.WriteLine($"Nejvyšší zůstatek:          {maxBalance:N2} Kč");
+            Console.Write("Konečný zůstatek:           ");
+            Console.Write("Konečný zůstatek:           ");
+            WriteColored($"{finalBalance:N2} Kč",
+                finalBalance < 0m ? ConsoleColor.Red :
+                finalBalance >= goalAmount ? ConsoleColor.Green : ConsoleColor.Yellow,
+                newLine: true);
+            Console.WriteLine($"Cíl dosažen:                {firstGoalReached ?? "V horizontu nedosaženo"}");
+        }
     }
 
 }
