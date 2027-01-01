@@ -107,19 +107,7 @@ namespace GoalBudgetSim
                 Console.WriteLine();
             }
         }
-        private static void WriteColored(string message, ConsoleColor color, bool newLine = true)
-        {
-            ConsoleColor previous = Console.ForegroundColor;
-            Console.ForegroundColor = color;
-
-            if (newLine)
-                Console.WriteLine(message);
-            else
-                Console.Write(message);
-
-            Console.ForegroundColor = previous;
-        }
-        private static void PrintSummary(
+            private static void PrintSummary(
             decimal[,] balances,
             decimal goalAmount,
             decimal totalContributions,
@@ -155,10 +143,7 @@ namespace GoalBudgetSim
             Console.WriteLine($"Nejvyšší zůstatek:          {maxBalance:N2} Kč");
             Console.Write("Konečný zůstatek:           ");
             Console.Write("Konečný zůstatek:           ");
-            WriteColored($"{finalBalance:N2} Kč",
-                finalBalance < 0m ? ConsoleColor.Red :
-                finalBalance >= goalAmount ? ConsoleColor.Green : ConsoleColor.Yellow,
-                newLine: true);
+            WriteColored($"{finalBalance:N2} Kč", finalBalance < 0m ? ConsoleColor.Red : finalBalance >= goalAmount ? ConsoleColor.Green : ConsoleColor.Yellow);
             Console.WriteLine($"Cíl dosažen:                {firstGoalReached ?? "V horizontu nedosaženo"}");
         }
         private static int ReadIntInRange(string prompt, int min, int max)
@@ -176,6 +161,34 @@ namespace GoalBudgetSim
 
                 WriteColored($"Neplatný vstup. Zadejte celé číslo v rozsahu {min} až {max}.", ConsoleColor.Red);
             }
+        }
+        private static decimal ReadDecimalInRange(string prompt, decimal min, decimal max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string? raw = Console.ReadLine()?.Trim();
+
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    string normalized = raw.Replace(',', '.');
+                    if (decimal.TryParse(normalized, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal value) &&
+                        value >= min && value <= max)
+                    {
+                        return value;
+                    }
+                }
+
+                WriteColored($"Neplatný vstup. Zadejte číslo v rozsahu {min:N0} až {max:N0}.", ConsoleColor.Red);
+            }
+        }
+
+        private static void WriteColored(string message, ConsoleColor color)
+        {
+            ConsoleColor previous = Console.ForegroundColor;
+            Console.ForegroundColor = color;
+            Console.WriteLine(message);
+            Console.ForegroundColor = previous;
         }
     }
 
