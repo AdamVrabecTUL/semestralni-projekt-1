@@ -22,6 +22,104 @@ namespace GoalBudgetSim
             decimal[,] balances = new decimal[years, MonthsInYear];
             bool hasSimulated = false;
 
+            bool running = true;
+            while (running)
+            {
+                PrintMenu(initialBalance, monthlyContribution, annualInterestRatePercent, goalAmount, years, hasSimulated);
+                int choice = ReadIntInRange("Vyberte akci (0-6): ", 0, 6);
+
+                Console.WriteLine();
+                switch (choice)
+                {
+                    case 1:
+                        initialBalance = ReadDecimalInRange("Počáteční zůstatek (Kč): ", -10_000_000m, 100_000_000m);
+                        monthlyContribution = ReadDecimalInRange("Měsíční vklad (Kč): ", -1_000_000m, 10_000_000m);
+                        annualInterestRatePercent = ReadDecimalInRange("Roční úroková sazba (%): ", -50m, 100m);
+                        goalAmount = ReadDecimalInRange("Cílová částka (Kč): ", 0m, 1_000_000_000m);
+                        years = ReadIntInRange("Počet let simulace (1-30): ", 1, 30);
+
+                        adjustments = new decimal[years, MonthsInYear];
+                        balances = new decimal[years, MonthsInYear];
+                        hasSimulated = false;
+                        WriteColored("Parametry uloženy. Nezapomeňte spustit simulaci.", ConsoleColor.Cyan);
+                        break;
+
+                    case 2:
+                        int yearIndex = ReadIntInRange($"Rok (1-{years}): ", 1, years) - 1;
+                        int monthIndex = ReadIntInRange("Měsíc (1-12): ", 1, MonthsInYear) - 1;
+                        decimal delta = ReadDecimalInRange(
+                            "Jednorázová úprava (+ příjem / - výdaj v Kč): ",
+                            -50_000_000m,
+                            50_000_000m);
+
+                        adjustments[yearIndex, monthIndex] = delta;
+                        hasSimulated = false;
+                        WriteColored("Mimořádná položka byla zapsána.", ConsoleColor.Cyan);
+                        break;
+
+                    case 3:
+                        RunSimulation(
+                            initialBalance,
+                            monthlyContribution,
+                            annualInterestRatePercent,
+                            adjustments,
+                            balances,
+                            out decimal totalContributions,
+                            out decimal totalAdjustments,
+                            out decimal totalInterest);
+                        hasSimulated = true;
+                        WriteColored("Simulace dokončena.", ConsoleColor.Green);
+                        PrintSummary(balances, goalAmount, totalContributions, totalAdjustments, totalInterest);
+                        break;
+
+                    case 4:
+                        if (!hasSimulated)
+                        {
+                            WriteColored("Nejprve spusťte simulaci (volba 3).", ConsoleColor.Yellow);
+                            break;
+                        }
+                        PrintBalanceMatrix(balances, goalAmount);
+                        break;
+
+                    case 5:
+                        if (!hasSimulated)
+                        {
+                            WriteColored("Nejprve spusťte simulaci (volba 3).", ConsoleColor.Yellow);
+                            break;
+                        }
+                        RunSimulation(
+                            initialBalance,
+                            monthlyContribution,
+                            annualInterestRatePercent,
+                            adjustments,
+                            balances,
+                            out decimal tc,
+                            out decimal ta,
+                            out decimal ti);
+                        PrintSummary(balances, goalAmount, tc, ta, ti);
+                        break;
+
+                    case 6:
+                        Array.Clear(adjustments, 0, adjustments.Length);
+                        hasSimulated = false;
+                        WriteColored("Všechny mimořádné položky byly vymazány.", ConsoleColor.Yellow);
+                        break;
+
+                    case 0:
+                        running = false;
+                        break;
+                }
+
+                if (running)
+                {
+                    Console.WriteLine();
+                    Console.Write("Stiskněte libovolnou klávesu pro návrat do menu...");
+                    Console.ReadKey(intercept: true);
+                    Console.Clear();
+                }
+            }
+        
+
             
         }
 
