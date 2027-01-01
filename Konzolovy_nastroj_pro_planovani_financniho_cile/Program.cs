@@ -161,6 +161,22 @@ namespace GoalBudgetSim
                 newLine: true);
             Console.WriteLine($"Cíl dosažen:                {firstGoalReached ?? "V horizontu nedosaženo"}");
         }
+        private static int ReadIntInRange(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string? input = Console.ReadLine();
+
+                if (int.TryParse(input?.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out int value) &&
+                    value >= min && value <= max)
+                {
+                    return value;
+                }
+
+                WriteColored($"Neplatný vstup. Zadejte celé číslo v rozsahu {min} až {max}.", ConsoleColor.Red);
+            }
+        }
     }
 
 }

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Konzolovy_nastroj_pro_planovani_financniho_cile")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1a2eb7de0622edba671c8b025133f1974e59fbfb")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4bed37842c8ebefc70c3dcd7e760c2125fbb1f3d")]
 [assembly: System.Reflection.AssemblyProductAttribute("Konzolovy_nastroj_pro_planovani_financniho_cile")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Konzolovy_nastroj_pro_planovani_financniho_cile")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
